@@ -62,19 +62,26 @@ const htmlFiles = (directory: string): string[] =>
   });
 for (const path of htmlFiles(dist)) {
   const html = readFileSync(path, 'utf8');
+  const routePath = path.slice(dist.length);
   // Markdown renders raw HTML, so anything executable fails the build. JSON-LD is inert data.
-  for (const script of html.matchAll(/<script\b[^>]*>/gi)) {
-    if (!/\btype="application\/ld\+json"/i.test(script[0]))
-      failures.push(`Unexpected client JavaScript: ${path.slice(dist.length)}`);
+  // Only /donations/index.html loads the dedicated external spam-protection script.
+  for (const script of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const attrs = script[1];
+    if (/\btype="application\/ld\+json"/i.test(attrs)) continue;
+    const isDonationsReveal =
+      routePath === '/donations/index.html' &&
+      /\bsrc="\/scripts\/donation-reveal\.js"/i.test(attrs) &&
+      !/\bon[a-z]+\s*=/i.test(attrs);
+    if (!isDonationsReveal) failures.push(`Unexpected client JavaScript: ${routePath}`);
   }
   for (const tag of html.matchAll(/<[a-z][^>]*>/gi)) {
     if (/\son[a-z]+\s*=/i.test(tag[0].replace(/"[^"]*"|'[^']*'/g, '""')))
-      failures.push(`Inline event handler in ${path.slice(dist.length)}: ${tag[0].slice(0, 80)}`);
+      failures.push(`Inline event handler in ${routePath}: ${tag[0].slice(0, 80)}`);
   }
   if (/\b(?:href|src|action|formaction)\s*=\s*["']?\s*javascript:/i.test(html))
-    failures.push(`javascript: URL in ${path.slice(dist.length)}`);
+    failures.push(`javascript: URL in ${routePath}`);
   if (/<main\b/i.test(html) && !html.includes('http-equiv="Content-Security-Policy"'))
-    failures.push(`Missing Content-Security-Policy in ${path.slice(dist.length)}`);
+    failures.push(`Missing Content-Security-Policy in ${routePath}`);
   for (const match of html.matchAll(
     /<(?:a|img|source|video)\b[^>]*(?:href|src|srcset)="(?<url>\/[^"]+)"/gi,
   )) {
@@ -86,15 +93,43 @@ for (const path of htmlFiles(dist)) {
       !existsSync(join(target, 'index.html')) &&
       !existsSync(`${target}.html`)
     ) {
-      failures.push(`Broken built URL in ${path.slice(dist.length)}: ${url}`);
+      failures.push(`Broken built URL in ${routePath}: ${url}`);
     }
   }
   if (!path.startsWith(join(dist, 'documents'))) {
     for (const image of html.matchAll(/<img\b[^>]*>/gi)) {
       if (!/\balt="[^"]*"/i.test(image[0])) {
-        failures.push(`Image without alt attribute in ${path.slice(dist.length)}`);
+        failures.push(`Image without alt attribute in ${routePath}`);
       }
     }
+  }
+}
+
+const donationsHtml = readFileSync(outputFor('/donations'), 'utf8');
+if (
+  !donationsHtml.includes('Leider wird unser Vereinskonto') ||
+  !donationsHtml.includes('investment fraud')
+) {
+  failures.push('Missing bilingual fraud warning on /donations');
+}
+for (const leaked of [
+  'DE96430609671260733601',
+  'DE96 4306 0967 1260 7336 01',
+  'GENODEM1GLS',
+  'GLS Gemeinschaftsbank',
+  'laion-gls-donation-account.png',
+]) {
+  if (donationsHtml.includes(leaked)) {
+    failures.push(`Bank detail leaked directly in /donations HTML source: ${leaked}`);
+  }
+}
+const donationsDataPath = join(dist, 'donations-data.json');
+if (!existsSync(donationsDataPath)) {
+  failures.push('Missing built endpoint: /donations-data.json');
+} else {
+  const donationsData = readFileSync(donationsDataPath, 'utf8');
+  if (donationsData.includes('DE96') || donationsData.includes('GENODEM1GLS')) {
+    failures.push('Plaintext bank details leaked in /donations-data.json');
   }
 }
 

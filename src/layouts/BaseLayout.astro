@@ -11,6 +11,7 @@ interface Props {
   type?: 'website' | 'article';
   lang?: string;
   noindex?: boolean;
+  allowSelfScripts?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   type = 'website',
   lang = 'en',
   noindex = false,
+  allowSelfScripts = false,
 } = Astro.props;
 const pageTitle = title ? `${title} · LAION` : 'LAION · Open AI research for everyone';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -34,14 +36,15 @@ const organization = {
   email: 'contact@laion.ai',
   sameAs: ['https://github.com/LAION-AI/', 'https://discord.com/invite/eq3cAMZtCC'],
 };
-// GitHub Pages cannot send headers, so the policy ships as a meta tag. The site runs no
+// GitHub Pages cannot send headers, so the policy ships as a meta tag. Most pages run no
 // JavaScript; blocking scripts contains any markup that slips into Markdown content.
+// Interactive islands opt in to 'self' only, still blocking inline scripts.
 // Dev builds skip it because Vite injects its client script.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "script-src 'none'",
+  allowSelfScripts ? "script-src 'self'" : "script-src 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data:",
   "media-src 'self' https:",
