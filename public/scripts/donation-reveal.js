@@ -76,7 +76,7 @@
         const info = unmaskPayload(body.d);
         const dl = document.createElement('dl');
         dl.className = 'bank';
-        appendRow(dl, 'Recipient / Empfänger', info.name);
+        appendRow(dl, 'Recipient', info.name);
         appendRow(dl, 'IBAN', info.iban);
         appendRow(dl, 'BIC', info.bic);
         appendRow(dl, 'Bank', info.bank);

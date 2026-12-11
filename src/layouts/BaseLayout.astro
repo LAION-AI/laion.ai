@@ -88,6 +88,7 @@ const contentSecurityPolicy = [
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={title ?? 'LAION'} />
     <script is:inline type="application/ld+json" set:html={jsonLd(organization)} />
+    {allowSelfScripts && <script is:inline src="/scripts/donation-reveal.js" defer />}
     <slot name="head" />
   </head>
   <body>
