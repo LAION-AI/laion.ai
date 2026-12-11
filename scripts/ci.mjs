@@ -1,9 +1,10 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { spawnSync } from "child_process";
 
 const ROOT = process.cwd();
-const BUILD_DIR = path.join(ROOT, ".ci-build");
+const BUILD_DIR = path.join(os.tmpdir(), "laion-next-build");
 const DIST_DIR = path.join(ROOT, "dist");
 
 const COPY_ITEMS = [
