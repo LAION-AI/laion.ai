@@ -53,10 +53,9 @@ function prepareBuildDir() {
 }
 
 function verifyDonationSource() {
-  const donationsJs = fs.readFileSync(
-    path.join(ROOT, "src", "pages", "donations.js"),
-    "utf8"
-  );
+  const donationsJs = fs
+    .readFileSync(path.join(ROOT, "src", "pages", "donations.js"), "utf8")
+    .replace(/\s+/g, " ");
   const deWarning =
     "Leider wird unser Vereinskonto für einen Anlagebetrug missbräuchlich verwendet.";
   if (!donationsJs.includes(deWarning)) {
@@ -83,9 +82,10 @@ function verifyBuildOutput(outDir) {
     path.join(outDir, "donations", "index.html"),
     "utf8"
   );
+  const donationsNormalized = donationsHtml.replace(/\s+/g, " ");
   if (
-    !donationsHtml.includes("Leider wird unser Vereinskonto") ||
-    !donationsHtml.includes("investment fraud scheme")
+    !donationsNormalized.includes("Leider wird unser Vereinskonto") ||
+    !donationsNormalized.includes("investment fraud scheme")
   ) {
     throw new Error("Fraud warnings missing in out/donations/index.html");
   }
