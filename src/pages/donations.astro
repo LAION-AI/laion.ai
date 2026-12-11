@@ -137,6 +137,21 @@ const ways = [
     link: { label: 'Offer storage', href: 'mailto:contact@laion.ai?subject=Storage%20donation' },
   },
 ];
+const fraudNotice = {
+  badge: 'Fraud warning · Betrugswarnung',
+  enHeading: 'Important notice: Investment fraud / account misuse',
+  enBody:
+    'Unfortunately, our non-profit association’s bank account is being misused for investment fraud. If you landed on our website because you want to make crypto investments and were asked to transfer money to our association’s bank account in that context, you are affected by this scam. Our organization has nothing to do with this! In this case, do not transfer any money to our account.',
+  deHeading: 'Wichtiger Warnhinweis: Missbrauch unseres Vereinskontos',
+  deBody:
+    'Leider wird unser Vereinskonto für einen Anlagebetrug missbräuchlich verwendet. Wenn Sie auf unserer Vereinsseite gelandet sind, weil Sie Krypto-Investments tätigen möchten und in diesem Zusammenhang Geld auf unser Vereinskonto überweisen sollen, sind Sie betroffen. Unser Verein hat damit nichts zu tun! Überweisen Sie in diesem Fall kein Geld auf unser Konto.',
+};
+const gateCopy = {
+  en:
+    'For spam and abuse protection, our bank account details and QR code are not embedded in the initial page source and are only loaded after you click the button below.',
+  de:
+    'Zum Schutz vor Spam und Missbrauch sind unsere Kontodaten und der QR-Code nicht direkt im Seitenquelltext enthalten, sondern werden erst nach einem Klick auf den Button angezeigt.',
+};
 ---
 
 <BaseLayout
@@ -304,34 +319,21 @@ const ways = [
     <div class="prose-laion transfer-intro">
       <FundingStatement />
       <p>
-        You can support LAION directly by bank transfer. Please read the fraud warning below first,
-        then click the button to reveal our account details and QR code. For organizational support
-        or partnerships, see the <a href="/contribute">ways to contribute</a>.
+        Support LAION via bank transfer after reading the notice below. For partnerships, see
+        <a href="/contribute">ways to contribute</a>.
       </p>
     </div>
 
     <aside class="fraud-warning" role="alert" aria-labelledby="fraud-warning-heading">
-      <p class="warning-badge">Fraud warning · Betrugswarnung</p>
+      <p class="warning-badge">{fraudNotice.badge}</p>
       <div class="warning-copy">
         <div class="warning-block">
-          <h2 id="fraud-warning-heading">Important notice: Investment fraud / account misuse</h2>
-          <p>
-            Unfortunately, our non-profit association’s bank account is being misused for
-            investment fraud. If you landed on our website because you want to make crypto
-            investments and were asked to transfer money to our association’s bank account in that
-            context, you are affected by this scam. Our organization has nothing to do with this! In
-            this case, do not transfer any money to our account.
-          </p>
+          <h2 id="fraud-warning-heading">{fraudNotice.enHeading}</h2>
+          <p>{fraudNotice.enBody}</p>
         </div>
         <div class="warning-block warning-de" lang="de">
-          <h3>Wichtiger Warnhinweis: Missbrauch unseres Vereinskontos</h3>
-          <p>
-            Leider wird unser Vereinskonto für einen Anlagebetrug missbräuchlich verwendet. Wenn Sie
-            auf unserer Vereinsseite gelandet sind, weil Sie Krypto-Investments tätigen möchten und
-            in diesem Zusammenhang Geld auf unser Vereinskonto überweisen sollen, sind Sie
-            betroffen. Unser Verein hat damit nichts zu tun! Überweisen Sie in diesem Fall kein Geld
-            auf unser Konto.
-          </p>
+          <h3>{fraudNotice.deHeading}</h3>
+          <p>{fraudNotice.deBody}</p>
         </div>
       </div>
     </aside>
@@ -340,15 +342,8 @@ const ways = [
       <div class="details">
         <h2 id="transfer-heading" tabindex="-1">Bank transfer / Bankverbindung</h2>
         <div class="bank-gate" data-bank-gate>
-          <p class="gate-note">
-            For spam and abuse protection, our bank account details and QR code are not embedded in
-            the initial page source and are only loaded after you click the button below.
-          </p>
-          <p class="gate-note" lang="de">
-            Zum Schutz vor Spam und Missbrauch sind unsere Kontodaten und der QR-Code nicht direkt
-            im Seitenquelltext enthalten, sondern werden erst nach einem Klick auf den Button
-            angezeigt.
-          </p>
+          <p class="gate-note">{gateCopy.en}</p>
+          <p class="gate-note" lang="de">{gateCopy.de}</p>
           <button
             type="button"
             class="button accent"
@@ -361,8 +356,8 @@ const ways = [
           <p id="bank-reveal-error" class="gate-error" role="status" hidden></p>
           <noscript>
             <p class="gate-note">
-              Please enable JavaScript in your browser and click the button to reveal our bank
-              details, or write to <a href="mailto:contact@laion.ai">contact@laion.ai</a>.
+              Please enable JavaScript to view bank details, or contact
+              <a href="mailto:contact@laion.ai">contact@laion.ai</a>.
             </p>
           </noscript>
         </div>
